@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografis Tesis: Konfigurasi Faktor Prestasi Numerasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Set dark mode as the default for Tailwind
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <style>
+        /* Custom styles for the infographic page */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #7a5195, #ef5675, #ffa600);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .recipe-card, .validity-card {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .condition-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .present {
+            background-color: rgba(239, 86, 117, 0.1);
+            color: #ef5675;
+            border-left: 4px solid #ef5675;
+        }
+        .absent {
+            background-color: rgba(148, 163, 184, 0.1);
+            color: #94a3b8;
+            border-left: 4px solid #64748b;
+        }
+        html:not(.dark) .absent {
+             background-color: rgba(100, 116, 139, 0.1);
+             color: #475569;
+             border-left-color: #64748b;
+        }
+        .condition-item span:first-child {
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+        }
+        /* Fade-in animation for sections on scroll */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Styling for collapsible details element */
+        details > summary {
+            cursor: pointer;
+            list-style: none; /* Remove default marker */
+        }
+        details > summary::-webkit-details-marker {
+            display: none; /* Hide marker for Safari */
+        }
+        details .content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        details[open] .content {
+            max-height: 1500px; /* Large enough to fit content */
+        }
+        .logo-img {
+            height: 40px;
+            filter: grayscale(100%) brightness(1.5);
+            transition: all 0.3s ease;
+        }
+        .logo-img:hover {
+            filter: grayscale(0%) brightness(1);
+        }
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        /* Animated background with math symbols */
+        .math-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .math-symbol {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(122, 81, 149, 0.1);
+            animation: float 20s infinite linear;
+            user-select: none;
+        }
+        html:not(.dark) .math-symbol {
+            color: rgba(122, 81, 149, 0.05);
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+        .chapter-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+        }
+        html:not(.dark) .chapter-title {
+            color: #64748b;
+        }
+        .section-icon {
+            font-size: 2rem;
+            margin-right: 0.75rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 antialiased">
+
+    <div class="math-bg"></div>
+
+    <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sticky top-0 z-20 border-b border-slate-200 dark:border-slate-800">
+        <nav class="container mx-auto px-4 py-2 flex justify-between items-center">
+            <a href="#hero" class="flex items-center gap-3">
+                <img src="https://i.ibb.co.com/nq0ppTX8/Foto-Gerry-Filiestianto.png" alt="Foto Gerry Filiestianto" class="w-10 h-10 rounded-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/40x40/1e293b/94a3b8?text=GF';">
+                <div class="text-lg font-bold text-slate-900 dark:text-white">Gerry Filiestianto</div>
+            </a>
+            <div class="flex items-center">
+                <div class="hidden md:flex space-x-1 text-xs font-semibold">
+                    <div class="relative dropdown">
+                        <button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-3 py-2 rounded-md flex items-center">Pendahuluan <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-slate-800 rounded-md shadow-lg py-1 mt-1 w-56 border border-slate-200 dark:border-slate-700">
+                            <a href="#bab1-1" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Latar Belakang</a>
+                            <a href="#bab1-2" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Rumusan Masalah</a>
+                            <a href="#bab1-3" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Tujuan Penelitian</a>
+                            <a href="#bab1-4" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Manfaat Penelitian</a>
+                        </div>
+                    </div>
+                    <div class="relative dropdown">
+                        <button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-3 py-2 rounded-md flex items-center">Kajian Teoretis <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-slate-800 rounded-md shadow-lg py-1 mt-1 w-56 border border-slate-200 dark:border-slate-700">
+                            <a href="#bab2-1" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Kajian Teoretis</a>
+                            <a href="#bab2-2" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Penelitian Relevan</a>
+                            <a href="#bab2-3" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Kerangka Pemikiran</a>
+                        </div>
+                    </div>
+                     <div class="relative dropdown">
+                        <button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-3 py-2 rounded-md flex items-center">Metode Penelitian <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-slate-800 rounded-md shadow-lg py-1 mt-1 w-56 border border-slate-200 dark:border-slate-700">
+                            <a href="#bab3-1" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Desain Penelitian</a>
+                            <a href="#bab3-2" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Sumber Data & Sampel</a>
+                            <a href="#bab3-3" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Variabel Penelitian</a>
+                            <a href="#bab3-4" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Teknik Analisis Data</a>
+                        </div>
+                    </div>
+                     <div class="relative dropdown">
+                        <button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-3 py-2 rounded-md flex items-center">Hasil Penelitian <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-slate-800 rounded-md shadow-lg py-1 mt-1 w-56 border border-slate-200 dark:border-slate-700">
+                            <a href="#bab4-1" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Deskripsi Data</a>
+                            <a href="#bab4-2" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Hasil Syarat Perlu</a>
+                            <a href="#bab4-3" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Resep Keberhasilan</a>
+                            <a href="#bab4-4" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Resep Kegagalan</a>
+                        </div>
+                    </div>
+                     <div class="relative dropdown">
+                        <button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-3 py-2 rounded-md flex items-center">Pembahasan <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-slate-800 rounded-md shadow-lg py-1 mt-1 w-56 border border-slate-200 dark:border-slate-700">
+                            <a href="#bab5-1" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Interpretasi Jalur</a>
+                            <a href="#bab5-2" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Kaitan dengan Teori</a>
+                            <a href="#bab5-3" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Implikasi Penelitian</a>
+                        </div>
+                    </div>
+                     <div class="relative dropdown">
+                        <button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-3 py-2 rounded-md flex items-center">Simpulan & Saran <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-slate-800 rounded-md shadow-lg py-1 mt-1 w-56 border border-slate-200 dark:border-slate-700">
+                            <a href="#bab6-1" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Simpulan</a>
+                            <a href="#bab6-2" class="block px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Saran</a>
+                        </div>
+                    </div>
+                </div>
+                <button id="theme-toggle" type="button" class="ml-4 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-200 dark:focus:ring-slate-700 rounded-lg text-sm p-2.5">
+                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM3.05 4.536a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zm1.414 10.607a1 1 0 01-1.414 0l-.707-.707a1 1 0 011.414-1.414l.707.707a1 1 0 010 1.414zM16 10a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1z"></path></svg>
+                </button>
+                <div class="md:hidden ml-2">
+                    <button id="menu-btn" class="text-slate-800 dark:text-white focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <section id="hero" class="text-center py-16">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 gradient-text">KONFIGURASI FAKTOR-FAKTOR YANG MEMPENGARUHI PRESTASI NUMERASI SISWA SMA DI JAWA BARAT</h1>
+            <p class="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">Sebuah Infografis Berbasis Analisis Komparatif Kualitatif (fs/QCA)</p>
+        </section>
+
+        <section id="author" class="mb-20 fade-in-section">
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 border border-slate-200 dark:border-slate-700">
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <img src="https://i.ibb.co.com/nq0ppTX8/Foto-Gerry-Filiestianto.png" alt="Foto Gerry Filiestianto" class="w-36 h-36 rounded-full ring-4 ring-slate-200 dark:ring-slate-700 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/144x144/1e293b/94a3b8?text=GF';">
+                    <div class="text-center md:text-left">
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white">Gerry Filiestianto</h3>
+                        <p class="font-semibold text-slate-600 dark:text-slate-400">NIM. 2313436</p>
+                        <p class="text-slate-700 dark:text-slate-300">Mahasiswa Program Magister Pendidikan Matematika, Universitas Pendidikan Indonesia</p>
+                    </div>
+                </div>
+                <div class="border-t border-slate-200 dark:border-slate-700 mt-8 pt-8">
+                    <h4 class="text-center text-lg font-bold text-slate-900 dark:text-white mb-6">Dosen Pembimbing</h4>
+                    <div class="flex flex-col md:flex-row justify-center items-center gap-8 md:gap-16">
+                        <div class="text-center">
+                            <img src="https://i.ibb.co/xS1CJMN2/Prof-H-Yaya-S-Kusumah-M-Sc-Ph-D-2-300x300.png" alt="Foto Prof. H. Yaya S. Kusumah" class="w-28 h-28 rounded-full ring-4 ring-slate-200 dark:ring-slate-700 object-cover mx-auto" onerror="this.onerror=null;this.src='https://placehold.co/112x112/1e293b/94a3b8?text=YK';">
+                            <p class="mt-4 font-bold text-slate-900 dark:text-white">Prof. H. Yaya S. Kusumah, M.Sc., Ph.D.</p>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">Pembimbing I</p>
+                        </div>
+                        <div class="text-center">
+                            <img src="https://i.ibb.co/RTQMBShp/Al-Jupri-S-Pd-M-Sc-Ph-D-2-300x300.jpg" alt="Foto Prof. Al Jupri" class="w-28 h-28 rounded-full ring-4 ring-slate-200 dark:ring-slate-700 object-cover mx-auto" onerror="this.onerror=null;this.src='https://placehold.co/112x112/1e293b/94a3b8?text=AJ';">
+                            <p class="mt-4 font-bold text-slate-900 dark:text-white">Prof. Al Jupri, M.Sc., Ph.D</p>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">Pembimbing II</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="border-t border-slate-200 dark:border-slate-700 mt-8 pt-6 text-center">
+                      <p class="text-sm text-slate-500">Penelitian ini didukung oleh:</p>
+                     <div class="flex justify-center items-center gap-6 mt-3 flex-wrap">
+                          <img src="https://i.ibb.co/SXs4bh5J/images-removebg-preview.png" alt="Logo Universitas Pendidikan Indonesia" class="logo-img" style="height: 35px;">
+                         <img src="https://i.ibb.co/nqRccm4N/img-kemendikdasmen-ramah.png" alt="Logo Kemendikbudristek" class="logo-img">
+                         <img src="https://i.ibb.co/0j2v3MBT/logo-siunggul-full.png" alt="Logo Beasiswa Unggulan" class="logo-img">
+                         <img src="https://i.ibb.co/WW0rPbHB/Primary-Horizontal-Logo-1-1024x302.png" alt="Logo Diktisaintek Berdampak" class="logo-img">
+                     </div>
+                 </div>
+            </div>
+        </section>
+
+        <section id="bab1-1" class="mb-20 text-center fade-in-section">
+            <p class="chapter-title mb-2">Pendahuluan</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex justify-center items-center"><span class="section-icon">💡</span> Latar Belakang Masalah</h2>
+            <p class="max-w-2xl mx-auto text-slate-600 dark:text-slate-400 mb-12">
+                Numerasi, atau kemampuan memakai matematika dalam hidup sehari-hari, sangat penting. Tapi, prestasi siswa di Jawa Barat masih jadi tantangan besar. Penelitian yang ada biasanya hanya melihat satu faktor penyebab, padahal masalahnya lebih rumit dari itu.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-slate-100 dark:bg-slate-800 rounded-xl shadow-lg p-8 stat-card">
+                    <p class="text-lg text-slate-600 dark:text-slate-400 mb-2">Siswa Belum Mencapai Kompetensi Minimum</p>
+                    <h3 class="text-8xl font-black gradient-text">6 dari 10</h3>
+                    <p class="text-slate-500 mt-4">Artinya, mayoritas siswa masih bingung saat harus menerapkan matematika untuk menyelesaikan masalah nyata.</p>
+                </div>
+                <div>
+                    <div class="chart-container">
+                        <canvas id="numeracyGapChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-4">Proporsi siswa yang sudah dan belum mencapai kompetensi minimum.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="bab1-2" class="mb-20 fade-in-section">
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex items-center"><span class="section-icon">❓</span> Rumusan Masalah</h2>
+                <ul class="list-decimal list-inside space-y-2 text-slate-600 dark:text-slate-400">
+                    <li>Apakah ada satu "resep rahasia" tunggal yang pasti membuat siswa jago numerasi?</li>
+                    <li>Atau, adakah beberapa "paket" atau kombinasi faktor yang berbeda-beda yang bisa membuat siswa sukses?</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="bab1-3" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex items-center"><span class="section-icon">🎯</span> Tujuan Penelitian</h2>
+                <ul class="list-decimal list-inside space-y-2 text-slate-600 dark:text-slate-400">
+                    <li>Mencari tahu apakah ada faktor yang "wajib ada" untuk sukses.</li>
+                    <li>Memetakan berbagai "resep" atau kombinasi faktor yang bisa menghasilkan prestasi tinggi.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="bab1-4" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex items-center"><span class="section-icon">🎁</span> Manfaat Penelitian</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Untuk Ilmu Pengetahuan</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Memberi cara pandang baru dalam meneliti pendidikan matematika di Indonesia, yaitu dengan melihat kombinasi faktor, bukan satu-satu.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Untuk Praktik di Lapangan</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Memberi masukan nyata bagi pemerintah, kepala sekolah, dan guru agar bisa membuat program yang lebih pas sasaran dan efektif.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="bab2-1" class="mb-20 fade-in-section">
+            <p class="chapter-title mb-2">Kajian Teoretis</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">📚</span> Kajian Teoretis</h2>
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 border border-slate-200 dark:border-slate-700">
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <img src="https://i.ibb.co.com/rDjKjMr/bronfenbrenner.jpg" alt="Foto Urie Bronfenbrenner" class="w-32 h-32 rounded-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/128x128/1e293b/94a3b8?text=UB';">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Teori Sistem Ekologi Bronfenbrenner</h3>
+                        <blockquote class="mt-2 pl-4 border-l-4 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 italic">
+                            "Perkembangan anak itu seperti boneka Matryoshka dari Rusia; dipengaruhi oleh lapisan-lapisan lingkungan yang saling terkait, dari yang terdekat sampai yang terjauh."
+                        </blockquote>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <img src="https://i.ibb.co.com/cKn511k5/Diagram-Bronfenbrenner.png" alt="Diagram Sistem Ekologi Bronfenbrenner" class="mx-auto rounded-lg shadow-lg" onerror="this.style.display='none'">
+                    <p class="text-sm text-slate-500 mt-4">Diagram ini menunjukkan bagaimana prestasi siswa dipengaruhi oleh interaksi antara lingkungan rumah, sekolah, hingga kebijakan pendidikan yang lebih luas.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="bab2-2" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🔍</span> Penelitian Relevan & Celah Penelitian</h2>
+            <p class="max-w-2xl mx-auto text-slate-600 dark:text-slate-400 mb-12 text-center">
+                Setelah menelaah 40 penelitian terkini, terlihat jelas bahwa kebanyakan studi hanya fokus pada "seberapa besar pengaruh satu faktor". Celahnya adalah, belum ada yang melihat bagaimana "kombinasi berbagai faktor" bekerja bersama.
+            </p>
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 text-center border border-slate-200 dark:border-slate-700">
+                 <img src="https://i.ibb.co.com/dwtRmwf3/Diagram-PRISMA.png" alt="Diagram Alur PRISMA 2020" class="mx-auto rounded-lg shadow-lg max-w-md w-full" onerror="this.style.display='none'">
+                 <p class="text-sm text-slate-500 mt-4">Proses seleksi sistematis untuk mendapatkan 40 studi inti yang dianalisis.</p>
+            </div>
+        </section>
+
+        <section id="bab2-3" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto text-center border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🗺️</span> Kerangka Pemikiran</h2>
+                <p class="text-slate-600 dark:text-slate-400 mb-6">Penelitian ini tidak mencari satu penyebab tunggal, melainkan mencari berbagai "resep" atau kombinasi faktor yang bisa membawa kesuksesan.</p>
+                 <img src="https://i.ibb.co.com/k64CD6Lv/Kerangka-Pemikiran-Tesis.png" alt="Diagram Kerangka Pemikiran" class="mx-auto rounded-lg shadow-lg" onerror="this.style.display='none'">
+            </div>
+        </section>
+
+        <section id="bab3-1" class="mb-20 fade-in-section">
+            <p class="chapter-title mb-2">Metode Penelitian</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🛠️</span> Desain Penelitian</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 validity-card text-center border border-slate-200 dark:border-slate-700">
+                    <div class="text-4xl mb-4">🌍</div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Paradigma: Realisme Kritis</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Mencari tahu "resep" apa yang manjur dan dalam kondisi seperti apa resep itu bekerja.</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 validity-card text-center border border-slate-200 dark:border-slate-700">
+                    <div class="text-4xl mb-4">🏫</div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Pendekatan: Berorientasi Kasus</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Setiap sekolah dilihat sebagai satu kasus utuh dengan ceritanya sendiri, bukan sekumpulan angka terpisah.</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 validity-card text-center border border-slate-200 dark:border-slate-700">
+                    <div class="text-4xl mb-4">🧩</div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Metode: fs/QCA</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Sebuah "alat masak" canggih untuk menemukan berbagai resep keberhasilan dari data yang kompleks.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="bab3-2" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex items-center"><span class="section-icon">📊</span> Sumber Data & Sampel</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Sumber Data</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Data publik dari <b class="font-bold text-slate-900 dark:text-white">Asesmen Nasional (AN) 2024</b>, yang mencakup skor numerasi dan hasil survei lingkungan belajar.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Sampel Penelitian</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400"><b class="font-bold text-slate-900 dark:text-white">17 SMA</b> di Jawa Barat, mewakili <b class="font-bold text-slate-900 dark:text-white">810 siswa</b>, dipilih karena keragaman karakteristiknya.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="bab3-3" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex items-center"><span class="section-icon">📋</span> Variabel Penelitian</h2>
+                 <p class="text-slate-600 dark:text-slate-400 mb-4"><b class="font-bold text-slate-900 dark:text-white">Hasil yang Diukur:</b> Prestasi Numerasi Rata-rata Sekolah</p>
+                 <p class="text-slate-600 dark:text-slate-400"><b class="font-bold text-slate-900 dark:text-white">"Bumbu" yang Dianalisis:</b></p>
+                 <ul class="list-disc list-inside mt-2 space-y-2 text-slate-600 dark:text-slate-400 text-sm">
+                    <li>Kualifikasi Guru, Kualitas Pembelajaran, Iklim Sekolah, Status Ekonomi Sekolah, Partisipasi Orang Tua, Kesejahteraan Siswa.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="bab3-4" class="mb-20 fade-in-section">
+             <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-12 gradient-text flex justify-center items-center"><span class="section-icon">⚙️</span> Teknik Analisis & Pengumpulan Data</h2>
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 border border-slate-200 dark:border-slate-700">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white mb-2">Bagaimana Data Dikumpulkan?</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Data dikumpulkan secara terpusat oleh Kemendikbudristek melalui Asesmen Nasional Berbasis Komputer (ANBK). Peneliti kemudian meminta data spesifik untuk Jawa Barat melalui prosedur resmi.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white mb-2">Bagaimana Keabsahan Dijaga?</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Dilakukan serangkaian uji sensitivitas untuk memastikan "resep" yang ditemukan stabil dan bukan hasil kebetulan, serta mengakui keterbatasan penggunaan data sekunder.</p>
+                    </div>
+                </div>
+             </div>
+        </section>
+        
+        <section id="bab4-1" class="mb-20 fade-in-section">
+            <p class="chapter-title mb-2">Hasil Penelitian</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🔬</span> Deskripsi Data</h2>
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                 <p class="text-slate-600 dark:text-slate-400 text-center mb-6">Data dari 17 sekolah menunjukkan adanya keragaman yang kaya. Ada sekolah dengan skor numerasi tinggi dan rendah, ada yang gurunya sudah banyak tersertifikasi, ada yang belum. Keragaman inilah yang menjadi "bahan baku" sempurna untuk menemukan berbagai "resep" keberhasilan.</p>
+                <details class="bg-slate-100/50 dark:bg-slate-800/50 rounded-lg shadow-inner">
+                    <summary class="p-4 font-semibold text-lg text-slate-800 dark:text-white flex justify-between items-center">
+                        Lihat Tabel Statistik Deskriptif
+                        <span class="text-2xl transform transition-transform duration-300 details-arrow">›</span>
+                    </summary>
+                    <div class="content">
+                        <div class="p-4 border-t border-slate-200 dark:border-slate-700 overflow-x-auto">
+                            <table class="w-full text-sm text-left text-slate-600 dark:text-slate-400">
+                                <thead class="text-xs text-slate-700 dark:text-slate-300 uppercase bg-slate-200 dark:bg-slate-700">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">Variabel</th>
+                                        <th scope="col" class="px-6 py-3">Rata-rata</th>
+                                        <th scope="col" class="px-6 py-3">Median</th>
+                                        <th scope="col" class="px-6 py-3">Deviasi Standar</th>
+                                        <th scope="col" class="px-6 py-3">Min</th>
+                                        <th scope="col" class="px-6 py-3">Maks</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Numerasi</td><td class="px-6 py-4">71,91</td><td class="px-6 py-4">72,75</td><td class="px-6 py-4">3,89</td><td class="px-6 py-4">61,20</td><td class="px-6 py-4">79,68</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Sertifikasi Guru (%)</td><td class="px-6 py-4">38,49</td><td class="px-6 py-4">47,06</td><td class="px-6 py-4">23,96</td><td class="px-6 py-4">0,00</td><td class="px-6 py-4">77.27</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Kualitas Pembelajaran</td><td class="px-6 py-4">56,76</td><td class="px-6 py-4">56,66</td><td class="px-6 py-4">5,03</td><td class="px-6 py-4">49,38</td><td class="px-6 py-4">66,74</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Iklim Aman</td><td class="px-6 py-4">69,88</td><td class="px-6 py-4">69,58</td><td class="px-6 py-4">5,37</td><td class="px-6 py-4">60,94</td><td class="px-6 py-4">78,07</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Iklim Kesetaraan</td><td class="px-6 py-4">60,33</td><td class="px-6 py-4">61,52</td><td class="px-6 py-4">6,34</td><td class="px-6 py-4">44,87</td><td class="px-6 py-4">71,01</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">SES Sekolah</td><td class="px-6 py-4">77,95</td><td class="px-6 py-4">78,53</td><td class="px-6 py-4">5,10</td><td class="px-6 py-4">63,57</td><td class="px-6 py-4">86,17</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Partisipasi Ortu</td><td class="px-6 py-4">65,15</td><td class="px-6 py-4">65,56</td><td class="px-6 py-4">6,96</td><td class="px-6 py-4">54,38</td><td class="px-6 py-4">81,88</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">Kesejahteraan Siswa</td><td class="px-6 py-4">72,43</td><td class="px-6 py-4">73,93</td><td class="px-6 py-4">6,38</td><td class="px-6 py-4">59,98</td><td class="px-6 py-4">84,25</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section id="bab4-2" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">💎</span> Hasil Analisis Syarat Perlu</h2>
+            <p class="max-w-2xl mx-auto text-slate-600 dark:text-slate-400 mb-12 text-center">
+                Pertanyaan pertama: Apakah ada satu "bahan wajib" yang harus selalu ada agar sekolah bisa berprestasi tinggi?
+            </p>
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 border border-slate-200 dark:border-slate-700">
+                 <div class="chart-container h-96">
+                    <canvas id="necessaryConditionsChart"></canvas>
+                </div>
+                <div class="text-center mt-8">
+                    <h3 class="text-2xl font-bold text-amber-500 dark:text-amber-400">Temuan Kunci: Tidak Ada "Peluru Perak"</h3>
+                    <p class="text-slate-600 dark:text-slate-400 mt-2">Tidak ada satu pun faktor yang menjadi syarat mutlak. Artinya, tidak ada jalan pintas. Keberhasilan numerasi adalah hasil dari sebuah <b class="font-bold text-slate-900 dark:text-white">kombinasi faktor</b>. </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="bab4-3" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🍲</span> Hasil Analisis Syarat Cukup (Resep Keberhasilan)</h2>
+            <p class="max-w-2xl mx-auto text-slate-600 dark:text-slate-400 mb-12 text-center">
+                Penelitian ini menemukan dua "resep" berbeda yang sama-sama ampuh untuk meraih prestasi tinggi.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 recipe-card border border-slate-200 dark:border-slate-700">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Resep 1: Kesejahteraan Individual</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Fokus pada kenyamanan siswa. Prestasi tinggi bisa diraih jika siswa merasa nyaman dan betah di sekolah, bahkan jika aspek lain seperti program keberagaman belum maksimal.</p>
+                    <div class="space-y-3">
+                        <div class="condition-item present"><span>✓</span> <span>Siswa Merasa Nyaman & Sejahtera</span></div>
+                        <div class="condition-item absent"><span>✗</span> <span>Iklim Kesetaraan Budaya Menonjol</span></div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 recipe-card border border-slate-200 dark:border-slate-700">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Resep 2: Iklim Aman sebagai Kompensasi</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Fokus pada keamanan. Lingkungan sekolah yang sangat aman bisa menjadi fondasi prestasi, bahkan jika kualitas pembelajarannya sendiri masih perlu ditingkatkan.</p>
+                     <div class="space-y-3">
+                        <div class="condition-item present"><span>✓</span> <span>Iklim Sekolah yang Aman</span></div>
+                        <div class="condition-item absent"><span>✗</span> <span>Kualitas Pembelajaran Menonjol</span></div>
+                    </div>
+                </div>
+            </div>
+             <div class="mt-8 max-w-4xl mx-auto">
+                <details class="bg-slate-100/50 dark:bg-slate-800/50 rounded-lg shadow-inner">
+                    <summary class="p-4 font-semibold text-lg text-slate-800 dark:text-white flex justify-between items-center">
+                        Lihat Tabel Data: Solusi Konfigurasi untuk Prestasi TINGGI
+                        <span class="text-2xl transform transition-transform duration-300 details-arrow">›</span>
+                    </summary>
+                    <div class="content">
+                        <div class="p-4 border-t border-slate-200 dark:border-slate-700 overflow-x-auto">
+                            <table class="w-full text-sm text-left text-slate-600 dark:text-slate-400">
+                                <thead class="text-xs text-slate-700 dark:text-slate-300 uppercase bg-slate-200 dark:bg-slate-700">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">Jalur</th>
+                                        <th scope="col" class="px-6 py-3">Konfigurasi (Resep)</th>
+                                        <th scope="col" class="px-6 py-3">Konsistensi</th>
+                                        <th scope="col" class="px-6 py-3">Cakupan Unik</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">1: Kesejahteraan Individual</td><td class="px-6 py-4">~iklim_setara * kesejahteraan_siswa</td><td class="px-6 py-4">0,904</td><td class="px-6 py-4">0,156</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">2: Iklim Aman Mengkompensasi</td><td class="px-6 py-4">~kualitas_belajar * iklim_aman</td><td class="px-6 py-4">0,896</td><td class="px-6 py-4">0,060</td></tr>
+                                    <tr class="bg-slate-200 dark:bg-slate-700"><td class="px-6 py-4 font-bold" colspan="2">Konsistensi & Cakupan Solusi Total</td><td class="px-6 py-4 font-bold">0,839</td><td class="px-6 py-4 font-bold">0,644</td></tr>
+                                </tbody>
+                            </table>
+                             <p class="text-xs text-slate-500 mt-4 px-6">Catatan: ~ menunjukkan ketiadaan kondisi. Tanda * berarti DAN.</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section id="bab4-4" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🚧</span> Hasil Analisis Syarat Cukup (Resep Kegagalan)</h2>
+            <p class="max-w-2xl mx-auto text-slate-600 dark:text-slate-400 mb-12 text-center">
+                Selain resep sukses, ditemukan juga dua kombinasi faktor yang konsisten mengarah pada prestasi rendah.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 recipe-card border border-slate-200 dark:border-slate-700">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Resep 1: Minim Dukungan Ganda</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Prestasi rendah terjadi saat dukungan emosional dari rumah (keterlibatan orang tua) dan dari sekolah (rasa nyaman siswa) sama-sama minim.</p>
+                     <div class="space-y-3">
+                        <div class="condition-item absent"><span>✗</span> <span>Partisipasi Orang Tua Tinggi</span></div>
+                        <div class="condition-item absent"><span>✗</span> <span>Kesejahteraan Siswa Tinggi</span></div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 recipe-card border border-slate-200 dark:border-slate-700">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Resep 2: "Badai Sempurna"</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Kombinasi paling fatal: keterbatasan ekonomi (SES rendah) diperparah oleh lingkungan sekolah yang tidak aman dan tidak membuat siswa nyaman.</p>
+                     <div class="space-y-3">
+                        <div class="condition-item absent"><span>✗</span> <span>Iklim Sekolah Aman</span></div>
+                        <div class="condition-item absent"><span>✗</span> <span>Status Ekonomi Sekolah Tinggi</span></div>
+                        <div class="condition-item absent"><span>✗</span> <span>Kesejahteraan Siswa Tinggi</span></div>
+                    </div>
+                </div>
+            </div>
+             <div class="mt-8 max-w-4xl mx-auto">
+                <details class="bg-slate-100/50 dark:bg-slate-800/50 rounded-lg shadow-inner">
+                    <summary class="p-4 font-semibold text-lg text-slate-800 dark:text-white flex justify-between items-center">
+                        Lihat Tabel Data: Solusi Konfigurasi untuk Prestasi RENDAH
+                        <span class="text-2xl transform transition-transform duration-300 details-arrow">›</span>
+                    </summary>
+                    <div class="content">
+                        <div class="p-4 border-t border-slate-200 dark:border-slate-700 overflow-x-auto">
+                            <table class="w-full text-sm text-left text-slate-600 dark:text-slate-400">
+                                <thead class="text-xs text-slate-700 dark:text-slate-300 uppercase bg-slate-200 dark:bg-slate-700">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">Jalur</th>
+                                        <th scope="col" class="px-6 py-3">Konfigurasi (Resep)</th>
+                                        <th scope="col" class="px-6 py-3">Konsistensi</th>
+                                        <th scope="col" class="px-6 py-3">Cakupan Unik</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">1: Minim Dukungan Ganda</td><td class="px-6 py-4">~partisipasi_ortu * ~kesejahteraan_siswa</td><td class="px-6 py-4">0,886</td><td class="px-6 py-4">0,032</td></tr>
+                                    <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/50"><td class="px-6 py-4 font-medium text-slate-900 dark:text-white">2: "Badai Sempurna"</td><td class="px-6 py-4">~iklim_aman * ~ses_sekolah * ~kesejahteraan_siswa</td><td class="px-6 py-4">0,928</td><td class="px-6 py-4">0,031</td></tr>
+                                    <tr class="bg-slate-200 dark:bg-slate-700"><td class="px-6 py-4 font-bold" colspan="2">Konsistensi & Cakupan Solusi Total</td><td class="px-6 py-4 font-bold">0,855</td><td class="px-6 py-4 font-bold">0,661</td></tr>
+                                </tbody>
+                            </table>
+                             <p class="text-xs text-slate-500 mt-4 px-6">Catatan: ~ menunjukkan ketiadaan kondisi. Tanda * berarti DAN.</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section id="bab5-1" class="mb-20 fade-in-section">
+            <p class="chapter-title mb-2">Pembahasan</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-12 gradient-text flex justify-center items-center"><span class="section-icon">💡</span> Interpretasi Jalur & Prinsip Kunci</h2>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-slate-100/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center">
+                    <div class="text-5xl mb-4">🗺️</div>
+                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Equifinality: Banyak Jalan Menuju Roma</h3>
+                    <p class="text-slate-600 dark:text-slate-400">Tidak ada satu cara sakti untuk sukses. Penelitian ini membuktikan ada <b class="font-bold text-slate-900 dark:text-white">beberapa "resep" berbeda</b> yang sama-sama efektif.</p>
+                </div>
+                <div class="bg-slate-100/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center">
+                    <div class="text-5xl mb-4">🌗</div>
+                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Kausalitas Asimetris: Dua Sisi Koin</h3>
+                    <p class="text-slate-600 dark:text-slate-400">Penyebab kegagalan <b class="font-bold text-slate-900 dark:text-white">bukanlah kebalikan</b> dari penyebab keberhasilan. Mencegah kegagalan dan mendorong kesuksesan butuh strategi yang berbeda.</p>
+                </div>
+             </div>
+        </section>
+
+        <section id="bab5-2" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto text-center border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🔗</span> Kaitan dengan Teori & Penelitian Terdahulu</h2>
+                <p class="text-slate-600 dark:text-slate-400">Temuan ini sejalan dengan <b class="text-slate-800 dark:text-white">Teori Sistem Ekologi</b>, yang menunjukkan bagaimana interaksi kompleks antara lingkungan rumah, sekolah, dan kondisi ekonomi membentuk prestasi siswa. Penelitian ini melangkah lebih jauh dengan menunjukkan <b class="text-slate-800 dark:text-white">bagaimana</b> faktor-faktor tersebut berinteraksi, bukan hanya sekadar berpengaruh atau tidak.</p>
+            </div>
+        </section>
+
+        <section id="bab5-3" class="mb-20 fade-in-section">
+             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8 max-w-4xl mx-auto border border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex items-center"><span class="section-icon">🚀</span> Implikasi Penelitian</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Untuk Ilmu Pengetahuan</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Mendorong cara pandang baru dalam riset pendidikan yang lebih melihat interaksi antar faktor, bukan hanya efek tunggal.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Untuk Praktik di Lapangan</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Menjadi dasar untuk meninggalkan kebijakan "satu untuk semua" dan beralih ke program yang lebih sesuai dengan konteks dan kebutuhan unik setiap sekolah.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer id="bab6-1" class="text-center py-16 px-4 border-t border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-800/50 fade-in-section">
+            <p class="chapter-title mb-2">Simpulan dan Saran</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🏁</span> Simpulan</h2>
+            <p class="max-w-3xl mx-auto text-slate-600 dark:text-slate-400 mb-12">
+                Intinya, tidak ada satu "resep rahasia" untuk sukses. Keberhasilan (dan kegagalan) numerasi adalah hasil dari interaksi kompleks berbagai faktor. Ada beberapa "paket" atau kombinasi berbeda yang bisa membawa sekolah menuju prestasi.
+            </p>
+            
+            <div id="bab6-2">
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4 gradient-text flex justify-center items-center"><span class="section-icon">🎯</span> Saran</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl p-6 text-center shadow-lg border border-slate-200 dark:border-slate-700">
+                        <div class="text-4xl mb-4">🏛️</div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Untuk Pemerintah</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Buatlah program yang fleksibel dan bisa disesuaikan dengan kondisi unik tiap sekolah, bukan program yang dipukul rata untuk semua.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 rounded-xl p-6 text-center shadow-lg border border-slate-200 dark:border-slate-700">
+                        <div class="text-4xl mb-4">🏫</div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Untuk Sekolah</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Gunakan data Rapor Pendidikan untuk "mendiagnosis" kondisi sekolah dan fokus pada "resep" yang paling mungkin berhasil di konteks Anda.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 rounded-xl p-6 text-center shadow-lg border border-slate-200 dark:border-slate-700">
+                        <div class="text-4xl mb-4">🔬</div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Untuk Peneliti Lain</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Lanjutkan penelitian ini dengan melihat perubahan dari waktu ke waktu, tambahkan faktor internal siswa (seperti motivasi), dan coba di provinsi lain.</p>
+                    </div>
+                </div>
+            </div>
+            <p class="text-sm text-slate-500 mt-12">Gerry Filiestianto | Tesis Program Magister Pendidikan Matematika | Universitas Pendidikan Indonesia 2025</p>
+        </footer>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Theme Toggling ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+            const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+            
+            // Function to update icon visibility
+            const updateIcons = () => {
+                if (document.documentElement.classList.contains('dark')) {
+                    themeToggleLightIcon.classList.remove('hidden');
+                    themeToggleDarkIcon.classList.add('hidden');
+                } else {
+                    themeToggleDarkIcon.classList.remove('hidden');
+                    themeToggleLightIcon.classList.add('hidden');
+                }
+            };
+
+            // Event listener for the toggle button
+            themeToggleBtn.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                if (document.documentElement.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                }
+                updateIcons();
+                renderCharts(); // Re-render charts with new theme colors
+            });
+
+            // Set initial icon state on page load
+            updateIcons();
+
+            // --- Navigation Data ---
+            const navData = [
+                { title: 'Pendahuluan', href: '#bab1-1', sublinks: [
+                    { title: 'Latar Belakang', href: '#bab1-1' }, { title: 'Rumusan Masalah', href: '#bab1-2' }, { title: 'Tujuan Penelitian', href: '#bab1-3' }, { title: 'Manfaat Penelitian', href: '#bab1-4' }
+                ]},
+                { title: 'Kajian Teoretis', href: '#bab2-1', sublinks: [
+                    { title: 'Kajian Teoretis', href: '#bab2-1' }, { title: 'Penelitian Relevan', href: '#bab2-2' }, { title: 'Kerangka Pemikiran', href: '#bab2-3' }
+                ]},
+                { title: 'Metode Penelitian', href: '#bab3-1', sublinks: [
+                    { title: 'Desain Penelitian', href: '#bab3-1' }, { title: 'Sumber Data & Sampel', href: '#bab3-2' }, { title: 'Variabel Penelitian', href: '#bab3-3' }, { title: 'Teknik Analisis Data', href: '#bab3-4' }
+                ]},
+                { title: 'Hasil Penelitian', href: '#bab4-1', sublinks: [
+                    { title: 'Deskripsi Data', href: '#bab4-1' }, { title: 'Hasil Syarat Perlu', href: '#bab4-2' }, { title: 'Resep Keberhasilan', href: '#bab4-3' }, { title: 'Resep Kegagalan', href: '#bab4-4' }
+                ]},
+                { title: 'Pembahasan', href: '#bab5-1', sublinks: [
+                    { title: 'Interpretasi Jalur', href: '#bab5-1' }, { title: 'Kaitan dengan Teori', href: '#bab5-2' }, { title: 'Implikasi Penelitian', href: '#bab5-3' }
+                ]},
+                { title: 'Simpulan & Saran', href: '#bab6-1', sublinks: [
+                    { title: 'Simpulan', href: '#bab6-1' }, { title: 'Saran', href: '#bab6-2' }
+                ]}
+            ];
+
+            // --- Mobile Menu Generation ---
+            const mobileMenu = document.getElementById('mobile-menu');
+            navData.forEach(item => {
+                const chapterTitle = document.createElement('h3');
+                chapterTitle.className = 'px-4 pt-4 pb-2 text-sm font-bold text-slate-500 dark:text-slate-400';
+                chapterTitle.textContent = item.title;
+                mobileMenu.appendChild(chapterTitle);
+                item.sublinks.forEach(sub => {
+                    const link = document.createElement('a');
+                    link.href = sub.href;
+                    link.className = 'block py-2 px-6 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700';
+                    link.textContent = sub.title;
+                    mobileMenu.appendChild(link);
+                });
+            });
+
+            // --- Charting ---
+            const brilliantBlues = ['#7a5195', '#ef5675', '#ffa600', '#374c80', '#003f5c', '#58508d', '#bc5090'];
+            const brilliantBluesBg = ['rgba(122, 81, 149, 0.7)', 'rgba(239, 86, 117, 0.7)', 'rgba(255, 166, 0, 0.7)', 'rgba(55, 76, 128, 0.7)', 'rgba(0, 63, 92, 0.7)', 'rgba(88, 80, 141, 0.7)', 'rgba(188, 80, 144, 0.7)'];
+            let numeracyGapChartInstance = null;
+            let necessaryConditionsChartInstance = null;
+
+            function renderCharts() {
+                if (numeracyGapChartInstance) numeracyGapChartInstance.destroy();
+                if (necessaryConditionsChartInstance) necessaryConditionsChartInstance.destroy();
+                
+                const isDark = document.documentElement.classList.contains('dark');
+                const chartTextColor = isDark ? '#94a3b8' : '#475569';
+                const gridColorY = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+                const gridColorX = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+                const doughnutBorderColor = isDark ? '#1e293b' : '#f8fafc';
+                const annotationLineColor = isDark ? '#ffa600' : '#d97706';
+                const annotationLabelColor = isDark ? '#ffa600' : '#d97706';
+                const annotationLabelBgColor = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.7)';
+                const tickColor = isDark ? '#94a3b8' : '#475569';
+                const yTickColor = isDark ? '#cbd5e1' : '#334155';
+            
+                const tooltipTitleCallback = (tooltipItems) => {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
+                };
+
+                const defaultChartOptions = {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: chartTextColor, font: { family: "'Inter', sans-serif" } } },
+                        tooltip: { callbacks: { title: tooltipTitleCallback } }
+                    }
+                };
+
+                const numeracyGapCtx = document.getElementById('numeracyGapChart').getContext('2d');
+                numeracyGapChartInstance = new Chart(numeracyGapCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Belum Mencapai Kompetensi Minimum', 'Mencapai Kompetensi Minimum'],
+                        datasets: [{
+                            label: 'Proporsi Siswa',
+                            data: [60, 40],
+                            backgroundColor: ['#7a5195', '#374c80'],
+                            borderColor: doughnutBorderColor,
+                            borderWidth: 4,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: { ...defaultChartOptions, cutout: '60%', scales: { y: { display: false }, x: { display: false } } }
+                });
+
+                const necessaryConditionsCtx = document.getElementById('necessaryConditionsChart').getContext('2d');
+                const wrapLabel = (str, maxWidth) => {
+                    if (str.length <= maxWidth) return str;
+                    const words = str.split(' ');
+                    let lines = [], currentLine = '';
+                    for (const word of words) {
+                        if ((currentLine + word).length > maxWidth) {
+                            lines.push(currentLine.trim());
+                            currentLine = '';
+                        }
+                        currentLine += word + ' ';
+                    }
+                    lines.push(currentLine.trim());
+                    return lines;
+                };
+                const necessaryLabels = ['Partisipasi Orang Tua', 'Iklim Sekolah Aman', 'Kesejahteraan Siswa', 'SES Sekolah', 'Iklim Kesetaraan', 'Kualitas Pembelajaran', 'Kualifikasi Guru'].map(label => wrapLabel(label, 16));
+
+                necessaryConditionsChartInstance = new Chart(necessaryConditionsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: necessaryLabels,
+                        datasets: [{
+                            label: 'Skor Konsistensi',
+                            data: [0.716, 0.702, 0.660, 0.641, 0.613, 0.501, 0.520],
+                            backgroundColor: brilliantBluesBg,
+                            borderColor: brilliantBlues,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        ...defaultChartOptions,
+                        indexAxis: 'y',
+                        scales: {
+                            x: { beginAtZero: true, max: 1.0, ticks: { color: tickColor }, grid: { color: gridColorY } },
+                            y: { ticks: { color: yTickColor }, grid: { display: false } }
+                        },
+                        plugins: {
+                            ...defaultChartOptions.plugins,
+                            legend: { display: false },
+                            annotation: {
+                                annotations: {
+                                    line1: {
+                                        type: 'line', xMin: 0.9, xMax: 0.9,
+                                        borderColor: annotationLineColor, borderWidth: 2, borderDash: [6, 6],
+                                        label: {
+                                            content: 'Ambang Batas (0.9)', enabled: true, position: 'start',
+                                            color: annotationLabelColor, backgroundColor: annotationLabelBgColor
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Initial render of the charts
+            renderCharts();
+            
+            // --- Animations and Interactivity ---
+            const sections = document.querySelectorAll('.fade-in-section');
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('is-visible');
+                });
+            }, { threshold: 0.1 });
+            sections.forEach(section => observer.observe(section));
+
+            const cards = document.querySelectorAll('.recipe-card, .validity-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const { width, height } = rect;
+                    const rotateX = (y / height - 0.5) * -15;
+                    const rotateY = (x / width - 0.5) * 15;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+                });
+            });
+
+            document.querySelectorAll('details').forEach((detail) => {
+                detail.addEventListener('toggle', function() {
+                    const arrow = this.querySelector('.details-arrow');
+                    arrow.style.transform = this.open ? 'rotate(90deg)' : 'rotate(0deg)';
+                });
+            });
+            
+            const menuBtn = document.getElementById('menu-btn');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const mathBg = document.querySelector('.math-bg');
+            const symbols = ['+', '−', '×', '÷', '∑', '∫', '√', '∞', 'π', '≠', '≤', '≥'];
+            for (let i = 0; i < 30; i++) {
+                const symbol = document.createElement('span');
+                symbol.classList.add('math-symbol');
+                symbol.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                symbol.style.left = `${Math.random() * 100}vw`;
+                symbol.style.animationDuration = `${Math.random() * 15 + 15}s`;
+                symbol.style.animationDelay = `${Math.random() * 10}s`;
+                symbol.style.fontSize = `${Math.random() * 2 + 1}rem`;
+                mathBg.appendChild(symbol);
+            }
+        });
+    </script>
+</body>
+</html>
